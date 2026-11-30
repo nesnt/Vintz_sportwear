@@ -60,6 +60,90 @@ img {
 }
 
 /* ===========================
+   OPENING CURTAIN (PRELOADER)
+=========================== */
+.opening-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #111111;
+  color: var(--vintz-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
+  pointer-events: none;
+}
+
+.opening-curtain.is-exiting {
+  transform: translate3d(0, -100%, 0);
+}
+
+.opening-curtain__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.opening-curtain__logo {
+  width: 72px;
+  height: 64px;
+  object-fit: contain;
+  animation: curtainFadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.opening-curtain__wordmark {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: var(--vintz-white);
+  animation: curtainFadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.opening-curtain__track {
+  width: 148px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.opening-curtain__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--vintz-yellow);
+  transform-origin: left center;
+  animation: curtainLoad 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes curtainFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes curtainLoad {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-curtain {
+    display: none !important;
+  }
+}
+
+/* ===========================
    NAVBAR
 =========================== */
 .navbar {

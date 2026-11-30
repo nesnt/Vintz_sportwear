@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MarketplaceModal } from './components/MarketplaceModal';
 import { TShirtSequenceCanvas } from './components/TShirtSequenceCanvas';
+import { OpeningCurtain } from './components/OpeningCurtain';
 
 interface SpiritPillar {
   id: number;
@@ -368,6 +369,7 @@ export default function App() {
 
   return (
     <div className="vintz-page">
+      <OpeningCurtain />
       {/* NAVBAR */}
       <header
         className={`navbar ${scrolled ? 'scrolled' : ''} ${navbarHidden ? 'navbar-hidden' : ''}`}
