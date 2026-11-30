@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="39" height="39" viewBox="0 0 39 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="akar-icons:tiktok-fill" filter="url(#filter0_i_0_6)">
+<rect width="39" height="39" rx="17" fill="white"/>
+<path id="Vector" d="M29.514 10.6292C29.2957 10.5213 29.0835 10.4026 28.8779 10.2738C28.2799 9.89488 27.7318 9.44804 27.2454 8.943C26.0265 7.60531 25.5713 6.24832 25.4048 5.29912H25.4105C25.2713 4.50973 25.3287 4 25.3387 4H19.7895V24.5862C19.7914 24.8617 19.7876 25.135 19.778 25.4059L19.7723 25.5065C19.7723 25.5212 19.7708 25.5363 19.768 25.5519V25.5643C19.7097 26.3028 19.4632 27.0162 19.0501 27.6417C18.637 28.2673 18.07 28.7858 17.3989 29.1517C16.6996 29.5354 15.9073 29.7359 15.1017 29.7331C12.5173 29.7331 10.4211 27.7107 10.4211 25.213C10.4211 22.7154 12.5173 20.6916 15.1017 20.6916C15.5913 20.6916 16.078 20.766 16.5432 20.912L16.5504 15.4896C15.1376 15.3149 13.7025 15.423 12.3354 15.8071C10.9684 16.1912 9.69911 16.843 8.60774 17.7214C7.65167 18.5187 6.84759 19.4697 6.23154 20.5318C5.99751 20.9189 5.11308 22.477 5.00683 25.0036C4.93935 26.4364 5.38875 27.9242 5.60268 28.5373V28.5511C5.7362 28.912 6.25882 30.1464 7.1088 31.1865C7.7949 32.0208 8.60465 32.7541 9.51227 33.3632V33.3494L9.52519 33.3632C12.2101 35.1128 15.1893 34.9985 15.1893 34.9985C15.7047 34.9778 17.432 34.9985 19.3932 34.1071C21.5684 33.118 22.806 31.6453 22.806 31.6453C23.598 30.7656 24.2273 29.7624 24.6668 28.6792C25.1693 27.4118 25.3359 25.8936 25.3359 25.2874V14.364C25.4033 14.4026 26.3007 14.9716 26.3007 14.9716C26.3007 14.9716 27.5929 15.7665 29.6073 16.2831C31.0517 16.6509 33 16.7295 33 16.7295V11.4434C32.318 11.5151 30.9325 11.3084 29.5125 10.6306" fill="black"/>
+</g>
+<defs>
+<filter id="filter0_i_0_6" x="-0.9" y="-0.9" width="39.9" height="39.9" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="1" operator="dilate" in="SourceAlpha" result="effect1_innerShadow_0_6"/>
+<feOffset dx="-3" dy="-4"/>
+<feGaussianBlur stdDeviation="0.95"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_6"/>
+</filter>
+</defs>
+</svg>

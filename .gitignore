@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Blender / 3D source files (not needed for Vercel build)
+*.blend
+*.blend1
+tshirt/
+renders/
+public/models/
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
