@@ -72,11 +72,12 @@ img {
   align-items: center;
   justify-content: center;
   transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .opening-curtain.is-exiting {
   transform: translate3d(0, -100%, 0);
+  pointer-events: none;
 }
 
 .opening-curtain__inner {
@@ -114,7 +115,8 @@ img {
   height: 100%;
   background: var(--vintz-yellow);
   transform-origin: left center;
-  animation: curtainLoad 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform: scaleX(0);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes curtainFadeIn {

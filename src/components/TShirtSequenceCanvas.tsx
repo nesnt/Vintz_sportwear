@@ -8,6 +8,8 @@ interface TShirtSequenceCanvasProps {
   spinTrigger: number;
   spinDirection: 1 | -1;
   onSideChange?: (side: 'front' | 'back') => void;
+  onLoadProgress?: (loaded: number, total: number) => void;
+  onReadyChange?: (ready: boolean) => void;
 }
 
 const TOTAL_FRAMES = 36;
@@ -31,6 +33,8 @@ export function TShirtSequenceCanvas({
   spinTrigger,
   spinDirection,
   onSideChange,
+  onLoadProgress,
+  onReadyChange,
 }: TShirtSequenceCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeWrapRef = useRef<HTMLDivElement>(null);
@@ -46,6 +50,13 @@ export function TShirtSequenceCanvas({
   const lastReportedSideRef = useRef<'front' | 'back'>('front');
   const onSideChangeRef = useRef(onSideChange);
   onSideChangeRef.current = onSideChange;
+  const onLoadProgressRef = useRef(onLoadProgress);
+  onLoadProgressRef.current = onLoadProgress;
+  const onReadyChangeRef = useRef(onReadyChange);
+  onReadyChangeRef.current = onReadyChange;
+  const allFramesSettledRef = useRef<boolean>(false);
+  const hasDrawnActiveRef = useRef<boolean>(false);
+  const lastReportedReadyRef = useRef<boolean>(false);
 
   const [readyCount, setReadyCount] = useState(0);
   const [transitionState, setTransitionState] = useState<{
@@ -118,8 +129,38 @@ export function TShirtSequenceCanvas({
       sequenceCache.set(sequenceBasePath, new Array(TOTAL_FRAMES).fill(null));
     }
     const frames = sequenceCache.get(sequenceBasePath)!;
+    const settled = new Set<number>();
+    frames.forEach((img, i) => {
+      if (img) settled.add(i);
+    });
+
+    allFramesSettledRef.current = settled.size >= TOTAL_FRAMES;
+    hasDrawnActiveRef.current = false;
+    if (lastReportedReadyRef.current !== false) {
+      lastReportedReadyRef.current = false;
+      onReadyChangeRef.current?.(false);
+    }
+
     setReadyCount(frames.filter(Boolean).length);
+    onLoadProgressRef.current?.(settled.size, TOTAL_FRAMES);
     lastDrawnKeyRef.current = '';
+
+    const checkAndNotifyReady = () => {
+      const isReady = allFramesSettledRef.current && hasDrawnActiveRef.current;
+      if (isReady && !lastReportedReadyRef.current) {
+        lastReportedReadyRef.current = true;
+        onReadyChangeRef.current?.(true);
+      }
+    };
+
+    const markSettled = (idx: number) => {
+      settled.add(idx);
+      onLoadProgressRef.current?.(settled.size, TOTAL_FRAMES);
+      if (settled.size >= TOTAL_FRAMES) {
+        allFramesSettledRef.current = true;
+        checkAndNotifyReady();
+      }
+    };
 
     const loadFrame = (idx: number) => {
       if (frames[idx]) return;
@@ -130,6 +171,11 @@ export function TShirtSequenceCanvas({
         frames[idx] = img;
         lastDrawnKeyRef.current = '';
         setReadyCount((c) => c + 1);
+        markSettled(idx);
+      };
+      img.onerror = () => {
+        if (cancelled) return;
+        markSettled(idx);
       };
       img.src = getFrameUrl(sequenceBasePath, idx);
     };
@@ -188,6 +234,14 @@ export function TShirtSequenceCanvas({
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       lastDrawnKeyRef.current = drawKey;
+
+      if (!hasDrawnActiveRef.current) {
+        hasDrawnActiveRef.current = true;
+        if (allFramesSettledRef.current && !lastReportedReadyRef.current) {
+          lastReportedReadyRef.current = true;
+          onReadyChangeRef.current?.(true);
+        }
+      }
 
       const side: 'front' | 'back' =
         wrapped >= 9 && wrapped <= 27 ? 'back' : 'front';

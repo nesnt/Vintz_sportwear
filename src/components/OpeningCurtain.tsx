@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 
-export function OpeningCurtain() {
+interface OpeningCurtainProps {
+  loading: boolean;
+  progress?: number;
+}
+
+export function OpeningCurtain({ loading, progress = 0 }: OpeningCurtainProps) {
   const [phase, setPhase] = useState<'enter' | 'exit' | 'done'>(() => {
     if (
       typeof window !== 'undefined' &&
@@ -13,22 +18,28 @@ export function OpeningCurtain() {
 
   useEffect(() => {
     if (phase === 'done') return;
+    if (loading) {
+      setPhase('enter');
+      return;
+    }
 
-    const t1 = window.setTimeout(() => setPhase('exit'), 520);
-    const t2 = window.setTimeout(() => setPhase('done'), 1180);
+    setPhase('exit');
+    const tDone = window.setTimeout(() => setPhase('done'), 680);
 
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      window.clearTimeout(tDone);
     };
-  }, [phase]);
+  }, [loading, phase]);
 
   if (phase === 'done') return null;
+
+  const clampedProgress = Math.min(1, Math.max(0, loading ? progress : 1));
 
   return (
     <div
       className={`opening-curtain ${phase === 'exit' ? 'is-exiting' : ''}`}
-      aria-hidden="true"
+      aria-hidden={!loading}
+      aria-busy={loading}
     >
       <div className="opening-curtain__inner">
         <img
@@ -38,7 +49,10 @@ export function OpeningCurtain() {
         />
         <div className="opening-curtain__wordmark">VINTZ</div>
         <div className="opening-curtain__track">
-          <div className="opening-curtain__fill" />
+          <div
+            className="opening-curtain__fill"
+            style={{ transform: `scaleX(${clampedProgress})` }}
+          />
         </div>
       </div>
     </div>

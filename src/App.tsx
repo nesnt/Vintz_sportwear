@@ -212,6 +212,69 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const [loading, setLoading] = useState(true);
+  const [systemReady, setSystemReady] = useState(false);
+  const [heroRenderReady, setHeroRenderReady] = useState(false);
+  const [productRenderReady, setProductRenderReady] = useState(false);
+  const [heroProgress, setHeroProgress] = useState(0);
+  const [productProgress, setProductProgress] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const waitForWindowLoad = () =>
+      new Promise<void>((resolve) => {
+        if (document.readyState === 'complete') {
+          resolve();
+          return;
+        }
+        window.addEventListener('load', () => resolve(), { once: true });
+      });
+
+    const waitForFonts = () =>
+      document.fonts?.ready ? document.fonts.ready.then(() => undefined) : Promise.resolve();
+
+    const waitForImages = () => {
+      const imgs = Array.from(document.images);
+      const pending = imgs.filter((img) => !img.complete);
+      if (pending.length === 0) return Promise.resolve();
+      return Promise.all(
+        pending.map(
+          (img) =>
+            new Promise<void>((resolve) => {
+              img.addEventListener('load', () => resolve(), { once: true });
+              img.addEventListener('error', () => resolve(), { once: true });
+            })
+        )
+      ).then(() => undefined);
+    };
+
+    Promise.all([waitForWindowLoad(), waitForFonts()]).then(() =>
+      waitForImages().then(() => {
+        if (!cancelled) {
+          setSystemReady(true);
+        }
+      })
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loading) return;
+    if (!systemReady || !heroRenderReady || !productRenderReady) return;
+
+    const rafId = requestAnimationFrame(() => {
+      setLoading(false);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [loading, systemReady, heroRenderReady, productRenderReady]);
+
+  const loadingProgress =
+    (systemReady ? 0.2 : 0.05) + heroProgress * 0.4 + productProgress * 0.4;
+
   useEffect(() => {
     lastScrollY.current = window.scrollY;
     const onScroll = () => {
@@ -369,7 +432,7 @@ export default function App() {
 
   return (
     <div className="vintz-page">
-      <OpeningCurtain />
+      <OpeningCurtain loading={loading} progress={loadingProgress} />
       {/* NAVBAR */}
       <header
         className={`navbar ${scrolled ? 'scrolled' : ''} ${navbarHidden ? 'navbar-hidden' : ''}`}
@@ -494,6 +557,10 @@ export default function App() {
                   spinTrigger={spinTrigger}
                   spinDirection={spinDirection}
                   onSideChange={setHeroView}
+                  onLoadProgress={(loaded, total) =>
+                    setHeroProgress(total > 0 ? loaded / total : 1)
+                  }
+                  onReadyChange={setHeroRenderReady}
                 />
 
                 {/* Page 3 interactive hotspot dots locked directly to the 3D shirt landmarks */}
@@ -814,6 +881,10 @@ export default function App() {
                     spinTrigger={productSpinTrigger}
                     spinDirection={productSpinDir}
                     onSideChange={setProductView}
+                    onLoadProgress={(loaded, total) =>
+                      setProductProgress(total > 0 ? loaded / total : 1)
+                    }
+                    onReadyChange={setProductRenderReady}
                   />
                 </div>
 
