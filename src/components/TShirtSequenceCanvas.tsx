@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useCatalog } from '../context/CatalogContext';
 
 interface TShirtSequenceCanvasProps {
   sequenceBasePath: string;
@@ -10,6 +11,8 @@ interface TShirtSequenceCanvasProps {
   onSideChange?: (side: 'front' | 'back') => void;
   onLoadProgress?: (loaded: number, total: number) => void;
   onReadyChange?: (ready: boolean) => void;
+  editorPreview?: boolean;
+  interactive?: boolean;
 }
 
 const TOTAL_FRAMES = 36;
@@ -21,7 +24,7 @@ function wrapFrame(n: number): number {
   return ((n % TOTAL_FRAMES) + TOTAL_FRAMES) % TOTAL_FRAMES;
 }
 
-function getFrameUrl(basePath: string, index: number): string {
+export function getFrameUrl(basePath: string, index: number): string {
   return `${basePath}/frame_${String(wrapFrame(index)).padStart(2, '0')}.png`;
 }
 
@@ -35,19 +38,28 @@ export function TShirtSequenceCanvas({
   onSideChange,
   onLoadProgress,
   onReadyChange,
+  editorPreview = false,
+  interactive = true,
 }: TShirtSequenceCanvasProps) {
+  const instanceId = useId();
+  const catalog = useCatalog();
+  const catalogRef = useRef(catalog);
+  catalogRef.current = catalog;
+  const initialReportedReadyRef = useRef(false);
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeWrapRef = useRef<HTMLDivElement>(null);
   const basePathRef = useRef<string>(sequenceBasePath);
   const prevBasePathRef = useRef<string>(sequenceBasePath);
 
-  const currentFrameRef = useRef<number>(0);
-  const targetFrameRef = useRef<number>(0);
+  const initialFrame = view === 'back' ? BACK_FRAME : 0;
+  const currentFrameRef = useRef<number>(initialFrame);
+  const targetFrameRef = useRef<number>(initialFrame);
   const velocityRef = useRef<number>(0);
   const isDraggingRef = useRef<boolean>(false);
   const lastXRef = useRef<number>(0);
   const lastDrawnKeyRef = useRef<string>('');
-  const lastReportedSideRef = useRef<'front' | 'back'>('front');
+  const lastReportedSideRef = useRef<'front' | 'back'>(view);
   const onSideChangeRef = useRef(onSideChange);
   onSideChangeRef.current = onSideChange;
   const onLoadProgressRef = useRef(onLoadProgress);
@@ -65,9 +77,18 @@ export function TShirtSequenceCanvas({
     ghostSrc: string | null;
   }>({ key: 0, dir: 1, ghostSrc: null });
 
+  // Register this canvas instance with CatalogContext for global initial loading curtain
+  useEffect(() => {
+    if (editorPreview || !catalogRef.current) return;
+    catalogRef.current.registerCanvas(instanceId, TOTAL_FRAMES);
+    return () => {
+      catalogRef.current?.unregisterCanvas(instanceId);
+    };
+  }, [editorPreview, instanceId]);
+
   // Warm up frame 0 for all sibling models so first switch is instant
   useEffect(() => {
-    if (!preloadPaths) return;
+    if (editorPreview || !preloadPaths) return;
     preloadPaths.forEach((p) => {
       if (!sequenceCache.has(p)) {
         sequenceCache.set(p, new Array(TOTAL_FRAMES).fill(null));
@@ -82,10 +103,11 @@ export function TShirtSequenceCanvas({
         img.src = getFrameUrl(p, 0);
       }
     });
-  }, [preloadPaths]);
+  }, [preloadPaths, editorPreview]);
 
   // Trigger smooth cross-glide exit/enter whenever model changes
   useEffect(() => {
+    if (editorPreview) return;
     if (prevBasePathRef.current !== sequenceBasePath) {
       const prevFrames = sequenceCache.get(prevBasePathRef.current);
       const wrapped = wrapFrame(Math.round(currentFrameRef.current));
@@ -102,7 +124,6 @@ export function TShirtSequenceCanvas({
         ghostSrc,
       }));
 
-      // Retrigger enter animation without unmounting the live <canvas>
       const wrap = activeWrapRef.current;
       if (wrap) {
         wrap.classList.remove('shirt-enter-right', 'shirt-enter-left');
@@ -119,10 +140,11 @@ export function TShirtSequenceCanvas({
       return () => window.clearTimeout(timer);
     }
     basePathRef.current = sequenceBasePath;
-  }, [sequenceBasePath, switchDirection]);
+  }, [sequenceBasePath, switchDirection, editorPreview]);
 
   // Preload all 36 frames for the active model
   useEffect(() => {
+    if (editorPreview) return;
     let cancelled = false;
 
     if (!sequenceCache.has(sequenceBasePath)) {
@@ -143,6 +165,13 @@ export function TShirtSequenceCanvas({
 
     setReadyCount(frames.filter(Boolean).length);
     onLoadProgressRef.current?.(settled.size, TOTAL_FRAMES);
+    if (!initialReportedReadyRef.current) {
+      catalogRef.current?.updateCanvasProgress(
+        instanceId,
+        settled.size,
+        TOTAL_FRAMES
+      );
+    }
     lastDrawnKeyRef.current = '';
 
     const checkAndNotifyReady = () => {
@@ -150,12 +179,23 @@ export function TShirtSequenceCanvas({
       if (isReady && !lastReportedReadyRef.current) {
         lastReportedReadyRef.current = true;
         onReadyChangeRef.current?.(true);
+        if (!initialReportedReadyRef.current) {
+          initialReportedReadyRef.current = true;
+          catalogRef.current?.setCanvasReady(instanceId, true);
+        }
       }
     };
 
     const markSettled = (idx: number) => {
       settled.add(idx);
       onLoadProgressRef.current?.(settled.size, TOTAL_FRAMES);
+      if (!initialReportedReadyRef.current) {
+        catalogRef.current?.updateCanvasProgress(
+          instanceId,
+          settled.size,
+          TOTAL_FRAMES
+        );
+      }
       if (settled.size >= TOTAL_FRAMES) {
         allFramesSettledRef.current = true;
         checkAndNotifyReady();
@@ -189,11 +229,11 @@ export function TShirtSequenceCanvas({
     return () => {
       cancelled = true;
     };
-  }, [sequenceBasePath]);
+  }, [sequenceBasePath, editorPreview, instanceId]);
 
   // Animate smoothly to Front (0) or Back (18) when user flips side
   useEffect(() => {
-    if (spinTrigger === 0) return;
+    if (editorPreview || spinTrigger === 0) return;
     const goal = view === 'back' ? BACK_FRAME : 0;
     const cur = currentFrameRef.current;
     const curWrapped = wrapFrame(cur);
@@ -205,10 +245,11 @@ export function TShirtSequenceCanvas({
 
     velocityRef.current = 0;
     targetFrameRef.current = cur + delta;
-  }, [view, spinTrigger, spinDirection]);
+  }, [view, spinTrigger, spinDirection, editorPreview]);
 
   // 60fps Canvas render loop
   useEffect(() => {
+    if (editorPreview) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -240,6 +281,10 @@ export function TShirtSequenceCanvas({
         if (allFramesSettledRef.current && !lastReportedReadyRef.current) {
           lastReportedReadyRef.current = true;
           onReadyChangeRef.current?.(true);
+          if (!initialReportedReadyRef.current) {
+            initialReportedReadyRef.current = true;
+            catalogRef.current?.setCanvasReady(instanceId, true);
+          }
         }
       }
 
@@ -274,9 +319,29 @@ export function TShirtSequenceCanvas({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [editorPreview, instanceId]);
+
+  if (editorPreview) {
+    const previewFrame = view === 'back' ? BACK_FRAME : 0;
+    return (
+      <div
+        className="hero-sequence-stage hero-sequence-stage--editor"
+        aria-label="360-degree VINTZ SportWear T-Shirt Preview"
+      >
+        <div className="hero-sequence-active">
+          <img
+            src={getFrameUrl(sequenceBasePath, previewFrame)}
+            alt="VINTZ 3D Preview"
+            className="hero-sequence-canvas"
+            style={{ pointerEvents: 'none', objectFit: 'contain' }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive) return;
     isDraggingRef.current = true;
     lastXRef.current = e.clientX;
     velocityRef.current = 0;
@@ -284,7 +349,7 @@ export function TShirtSequenceCanvas({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return;
+    if (!interactive || !isDraggingRef.current) return;
     const dx = e.clientX - lastXRef.current;
     lastXRef.current = e.clientX;
 
@@ -295,7 +360,7 @@ export function TShirtSequenceCanvas({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return;
+    if (!interactive || !isDraggingRef.current) return;
     isDraggingRef.current = false;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -308,6 +373,7 @@ export function TShirtSequenceCanvas({
   return (
     <div
       className="hero-sequence-stage"
+      style={!interactive ? { cursor: 'default' } : undefined}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

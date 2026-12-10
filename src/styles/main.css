@@ -3463,3 +3463,558 @@ img {
     color: rgba(255, 255, 255, 0.82);
   }
 }
+
+
+/* ===========================
+   PUCK EDITOR & 3D SHOWCASE BLOCK
+=========================== */
+.vintz-puck-editor-shell {
+  width: 100%;
+  height: 100vh;
+}
+
+.vintz-puck-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vintz-puck-saved-badge {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+.vintz-puck-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+
+.vintz-puck-btn--ghost {
+  background: transparent;
+  border: 1px solid #d4d4d8;
+  color: #3f3f46;
+}
+
+.vintz-puck-btn--ghost:hover {
+  background: #f4f4f5;
+}
+
+.vintz-puck-btn--secondary {
+  background: #18181b;
+  border: 1px solid #18181b;
+  color: #ffffff;
+}
+
+.vintz-puck-btn--secondary:hover {
+  opacity: 0.9;
+}
+
+.vintz-puck-btn--primary {
+  background: var(--vintz-yellow);
+  border: 1px solid #e5b800;
+  color: #111111;
+}
+
+.vintz-puck-btn--primary:hover {
+  filter: brightness(0.96);
+}
+
+/* Compact overrides inside Puck Editor canvas so sticky multi-vh tracks are easy to inspect & drag */
+.hero-move-wrapper.puck-editing-compact {
+  position: relative;
+}
+
+.hero-move-wrapper.puck-editing-compact .hero-move-sticky-track {
+  position: relative;
+  height: 520px;
+  pointer-events: none;
+}
+
+.hero-move-wrapper.puck-editing-compact .hero-move-sticky-layer {
+  position: relative;
+  height: 520px;
+}
+
+.hero-move-wrapper.puck-editing-compact .move-track,
+.hero-move-wrapper.puck-editing-compact .detail-track,
+.spirits-track.puck-editing-compact,
+.product-track.puck-editing-compact,
+.runner-track.puck-editing-compact,
+.founder-track.puck-editing-compact {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.hero-move-wrapper.puck-editing-compact .move-section,
+.hero-move-wrapper.puck-editing-compact .detail-section,
+.spirits-track.puck-editing-compact .spirits-section,
+.product-track.puck-editing-compact .product-section,
+.runner-track.puck-editing-compact .runner-section,
+.founder-track.puck-editing-compact .founder-section {
+  position: relative !important;
+  top: auto !important;
+  min-height: 680px;
+}
+
+/* Standalone 3D / 360° Shirt Element Block */
+.puck-3d-showcase {
+  position: relative;
+  width: 100%;
+  padding: 72px 24px;
+  overflow: hidden;
+}
+
+.puck-3d-showcase--light {
+  background: #f5f5f5;
+  color: #111111;
+}
+
+.puck-3d-showcase--dark {
+  background: #111111;
+  color: #ffffff;
+}
+
+.puck-3d-showcase__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.puck-3d-showcase__header {
+  text-align: center;
+  max-width: 640px;
+}
+
+.puck-3d-showcase__title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  letter-spacing: 0.04em;
+  margin: 0 0 10px;
+}
+
+.puck-3d-showcase__sub {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.78;
+  margin: 0;
+}
+
+.puck-3d-showcase__stage {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.puck-3d-showcase__stage .hero-sequence-stage {
+  width: 100%;
+  height: 100%;
+}
+
+.puck-3d-editor-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--vintz-yellow);
+  color: #111111;
+  pointer-events: none;
+}
+
+.puck-3d-showcase__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.puck-3d-showcase__hint {
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.68;
+}
+
+.puck-3d-showcase__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.puck-3d-showcase__flip-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.puck-3d-showcase__flip-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.85;
+}
+
+.puck-3d-showcase__buy-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: none;
+  background: var(--vintz-yellow);
+  color: #111111;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.puck-3d-showcase__buy-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.96);
+}
+
+
+/* ===========================
+   ESSENTIAL PUCK ELEMENTS & FLEXIBLE SLOT SECTION
+=========================== */
+.puck-el-text {
+  width: 100%;
+  padding: 36px 24px;
+}
+
+.puck-el-text--light {
+  background: #f5f5f5;
+  color: #111111;
+}
+
+.puck-el-text--dark {
+  background: #111111;
+  color: #ffffff;
+}
+
+.puck-el-text--transparent {
+  background: transparent;
+  color: inherit;
+  padding: 16px 0;
+}
+
+.puck-el-text__inner {
+  max-width: 840px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.puck-el-text--left .puck-el-text__inner {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.puck-el-text--center .puck-el-text__inner {
+  align-items: center;
+  text-align: center;
+}
+
+.puck-el-text--right .puck-el-text__inner {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.puck-el-text__kicker {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ca9a00;
+}
+
+.puck-el-text--dark .puck-el-text__kicker {
+  color: var(--vintz-yellow);
+}
+
+.puck-el-text__heading {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 48px);
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
+.puck-el-text__body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  opacity: 0.82;
+  max-width: 660px;
+  margin: 0;
+}
+
+/* CTA Button Element */
+.puck-el-btn-wrap {
+  width: 100%;
+  padding: 12px 0;
+  display: flex;
+}
+
+.puck-el-btn-wrap--left {
+  justify-content: flex-start;
+}
+
+.puck-el-btn-wrap--center {
+  justify-content: center;
+}
+
+.puck-el-btn-wrap--right {
+  justify-content: flex-end;
+}
+
+.puck-el-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 13px 28px;
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+}
+
+.puck-el-btn:hover {
+  transform: translateY(-1px);
+}
+
+.puck-el-btn--primary {
+  background: var(--vintz-yellow);
+  color: #111111;
+  border: 1px solid #e5b800;
+}
+
+.puck-el-btn--dark {
+  background: #111111;
+  color: #ffffff;
+  border: 1px solid #111111;
+}
+
+.puck-el-btn--outline {
+  background: transparent;
+  color: inherit;
+  border: 1.5px solid currentColor;
+}
+
+/* Image / Media Element */
+.puck-el-image {
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.puck-el-image--sm {
+  max-width: 340px;
+}
+
+.puck-el-image--md {
+  max-width: 560px;
+}
+
+.puck-el-image--lg {
+  max-width: 880px;
+}
+
+.puck-el-image--full {
+  max-width: 100%;
+}
+
+.puck-el-image__frame {
+  width: 100%;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.puck-el-image__frame.is-rounded {
+  border-radius: 16px;
+}
+
+.puck-el-image__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.puck-el-image__caption {
+  font-family: var(--font-body);
+  font-size: 13px;
+  opacity: 0.72;
+  text-align: center;
+}
+
+/* Feature Cards Grid Element */
+.puck-el-features {
+  width: 100%;
+  padding: 72px 24px;
+}
+
+.puck-el-features--light {
+  background: #f5f5f5;
+  color: #111111;
+}
+
+.puck-el-features--dark {
+  background: #111111;
+  color: #ffffff;
+}
+
+.puck-el-features__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.puck-el-features__heading {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.6vw, 40px);
+  letter-spacing: 0.04em;
+  margin: 0 0 36px;
+  text-align: center;
+}
+
+.puck-el-features__grid {
+  display: grid;
+  gap: 20px;
+}
+
+.puck-el-features__grid--cols-2 {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.puck-el-features__grid--cols-3 {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.puck-el-feature-card {
+  padding: 28px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  background: rgba(128, 128, 128, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.puck-el-feature-card__badge {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vintz-yellow);
+}
+
+.puck-el-features--light .puck-el-feature-card__badge {
+  color: #b48600;
+}
+
+.puck-el-feature-card__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 0;
+}
+
+.puck-el-feature-card__desc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.8;
+  margin: 0;
+}
+
+/* Flexible Section with Puck Slots */
+.puck-flex-section {
+  width: 100%;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.puck-flex-section--light {
+  background: #ffffff;
+  color: #111111;
+}
+
+.puck-flex-section--dark {
+  background: #141414;
+  color: #ffffff;
+}
+
+.puck-flex-section--pad-sm {
+  padding-top: 36px;
+  padding-bottom: 36px;
+}
+
+.puck-flex-section--pad-md {
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.puck-flex-section--pad-lg {
+  padding-top: 108px;
+  padding-bottom: 108px;
+}
+
+.puck-flex-section__inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+
+.puck-flex-section__inner.is-one-col {
+  grid-template-columns: 1fr;
+}
+
+.puck-flex-section__inner.is-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 820px) {
+  .puck-flex-section__inner.is-two-col {
+    grid-template-columns: 1fr;
+  }
+}
